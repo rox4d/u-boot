@@ -6,6 +6,12 @@ config TARGET_EVB_RK3588
 	help
 	  RK3588 EVB is a evaluation board for Rockchp RK3588.
 
+config TARGET_KINHANK_X5_PRO_RK3588S
+	bool "Kinhank X5 Pro (RK3588S)"
+	select BOARD_LATE_INIT
+	help
+	  Kinhank X5 Pro single board computer / TV box based on RK3588S.
+
 config SYS_SOC
 	default "rockchip"
 

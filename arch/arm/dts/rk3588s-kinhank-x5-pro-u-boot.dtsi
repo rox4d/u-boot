@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rk3588s-radxa-cm5-io-u-boot.dtsi"
+
+&vcc5v0_host {
+	u-boot,dm-pre-reloc;
+};
+
+&vcc5v0_host_en {
+	u-boot,dm-pre-reloc;
+};
+
+&vbus5v0_typec {
+	u-boot,dm-pre-reloc;
+};
+
+&vbus5v0_typec_en {
+	u-boot,dm-pre-reloc;
+};
+
+&combphy0_ps {
+	u-boot,dm-pre-reloc;
+};
+
+&sata0 {
+	u-boot,dm-pre-reloc;
+};
+
+&sata_reset {
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host0_ehci {
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host0_ohci {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy2 {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy2_host {
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host1_ehci {
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host1_ohci {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy3 {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy3_host {
+	u-boot,dm-pre-reloc;
+};
+
+&combphy2_psu {
+	u-boot,dm-pre-reloc;
+};
+
+&usbhost3_0 {
+	u-boot,dm-pre-reloc;
+};
+
+&usbhost_dwc3_0 {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy0 {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy0_otg {
+	u-boot,dm-pre-reloc;
+};
+
+&usbdrd3_0 {
+	u-boot,dm-pre-reloc;
+};
+
+&usbdrd_dwc3_0 {
+	u-boot,dm-pre-reloc;
+};
+
+&pwm3 {
+	u-boot,dm-pre-reloc;
+
+	ir_key0 {
+		u-boot,dm-pre-reloc;
+	};
+};
+
+&pwm3m0_pins {
+	u-boot,dm-pre-reloc;
+};

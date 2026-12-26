@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+
+#include "rk3588s-radxa-cm5-io.dts"
+
+/ {
+	model = "Kinhank X5 Pro";
+	compatible = "kinhank,x5-pro", "radxa,cm5-io", "rockchip,rk3588s";
+};
+
+&vcc5v0_host {
+	u-boot,dm-pre-reloc;
+	gpio = <&gpio4 RK_PB5 GPIO_ACTIVE_HIGH>;
+	regulator-boot-on;
+	regulator-always-on;
+};
+
+&vbus5v0_typec {
+	u-boot,dm-pre-reloc;
+	gpio = <&gpio4 RK_PB3 GPIO_ACTIVE_HIGH>;
+	regulator-boot-on;
+	regulator-always-on;
+};
+
+&vcc5v0_host_en {
+	rockchip,pins = <4 RK_PB5 RK_FUNC_GPIO &pcfg_pull_none>;
+};
+
+&vbus5v0_typec_en {
+	rockchip,pins = <4 RK_PB3 RK_FUNC_GPIO &pcfg_pull_none>;
+};
+
+&hdmi0 {
+	pinctrl-0 = <&hdmim0_tx0_cec &hdmim0_tx0_hpd &hdmim0_tx0_scl &hdmim0_tx0_sda>;
+	status = "okay";
+};
+
+/* not used: CONFIG_BOOTCOMMAND "gpio clear 116; gpio set 117" */ 
+&gpio_leds {
+	/* Inherited from rk3588s-radxa-cm5.dtsi */
+	status-led-blue {
+		status = "disabled";
+	};
+
+	pwr-green {
+		label = "green:power";
+		gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
+		default-state = "on";
+	};
+
+	pwr-red {
+		label = "red:power";
+		gpios = <&gpio3 RK_PC4 GPIO_ACTIVE_HIGH>;
+		default-state = "off";
+	};
+};
+
+/* there are no internal ethernet */
+&gmac1 {
+	status = "disabled";
+};
+
+/* disable PCIe2x1l2 and enable SATA0 on combphy0_ps */
+&pcie2x1l2 {
+	status = "disabled";
+};
+
+&combphy0_ps {
+	status = "okay";
+};
+
+&sata0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sata_reset>;
+	status = "okay";
+};
+
+/* not used: CONFIG_BOOTCOMMAND "gpio set 133;" */
+&pinctrl {
+	sata {
+		sata_reset: sata-reset {
+			u-boot,dm-pre-reloc;
+			rockchip,pins = <4 RK_PA5 RK_FUNC_GPIO &pcfg_pull_down>;
+		};
+	};
+};
+
+&route_hdmi0 {
+	status = "okay";
+};
+
+&usb_host0_ehci {
+	status = "okay";
+};
+
+&usb_host0_ohci {
+	status = "okay";
+};
+
+&u2phy2 {
+	status = "okay";
+};
+
+&u2phy2_host {
+	phy-supply = <&vcc5v0_host>;
+	status = "okay";
+};
+
+&usb_host1_ehci {
+	status = "okay";
+};
+
+&usb_host1_ohci {
+	status = "okay";
+};
+
+&u2phy3 {
+	status = "okay";
+};
+
+&u2phy3_host {
+	phy-supply = <&vcc5v0_host>;
+	status = "okay";
+};
+
+&usbhost3_0 {
+	status = "okay";
+};
+
+&usbhost_dwc3_0 {
+	status = "okay";
+};
+
+&combphy2_psu {
+	status = "okay";
+};
+
+&u2phy0 {
+	phy-supply = <&vcc5v0_host>;
+	status = "okay";
+};
+
+&u2phy0_otg {
+	status = "okay";
+};
+
+&usbdrd3_0 {
+	status = "okay";
+};
+
+&usbdrd_dwc3_0 {
+	dr_mode = "host";
+	status = "okay";
+};
+
+&pwm3 {
+	status = "okay";
+	compatible = "rockchip,remotectl-pwm";
+	remote_pwm_id = <3>;
+	handle_cpu_id = <0>;
+	remote_support_psci = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&pwm3m0_pins>;
+
+	ir_key0 {
+		rockchip,usercode = <0x7788>;
+		rockchip,key_table =
+			<0xe6   KEY_ENTER>,
+			<0xb7   KEY_BACK>,
+			<0xea   KEY_UP>,
+			<0xe9   KEY_DOWN>,
+			<0xe8   KEY_LEFT>,
+			<0xe7   KEY_RIGHT>,
+			<0xb8   KEY_HOME>,
+			<0xdc   KEY_VOLUMEUP>,
+			<0xdb   KEY_VOLUMEDOWN>,
+			<0xde   KEY_POWER>,
+			<0xda   KEY_MUTE>,
+			<0x9f   KEY_MENU>,
+			<0xd9   KEY_1>,
+			<0xb9   KEY_2>,
+			<0x98   KEY_3>,
+			<0x97   KEY_4>;
+	};
+};

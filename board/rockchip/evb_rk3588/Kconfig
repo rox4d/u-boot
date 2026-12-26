@@ -1,4 +1,4 @@
-if TARGET_EVB_RK3588
+if TARGET_EVB_RK3588 || TARGET_KINHANK_X5_PRO_RK3588S
 
 config SYS_BOARD
 	default "evb_rk3588"
@@ -7,7 +7,8 @@ config SYS_VENDOR
 	default "rockchip"
 
 config SYS_CONFIG_NAME
-	default "evb_rk3588"
+	default "evb_rk3588" if TARGET_EVB_RK3588
+	default "kinhank_x5_pro_rk3588s" if TARGET_KINHANK_X5_PRO_RK3588S
 
 config BOARD_SPECIFIC_OPTIONS # dummy
 	def_bool y
