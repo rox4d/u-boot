@@ -461,7 +461,7 @@ static int usb_kbd_probe_dev(struct usb_device *dev, unsigned int ifnum)
 	if (iface->desc.bInterfaceProtocol != USB_PROT_HID_KEYBOARD)
 		return 0;
 
-	if (iface->desc.bNumEndpoints != 1)
+	if (iface->desc.bNumEndpoints < 1)
 		return 0;
 
 	ep = &iface->ep_desc[0];
