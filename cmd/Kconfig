@@ -239,6 +239,14 @@ config CMD_BOOTMENU
 	help
 	  Add an ANSI terminal boot menu command.
 
+config BOOTMENU_NO_ANSI
+	bool "Disable ANSI escape sequences in bootmenu"
+	depends on CMD_BOOTMENU
+	help
+	  Replace ANSI cursor positioning and screen-clear escape sequences
+	  with plain newlines so bootmenu renders cleanly on consoles without
+	  ANSI terminal emulation (such as Rockchip vidconsole).
+
 config CMD_DTIMG
 	bool "dtimg"
 	select OF_LIBFDT_OVERLAY

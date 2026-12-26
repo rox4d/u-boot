@@ -5,6 +5,26 @@
  * SPDX-License-Identifier:	GPL-2.0+
  */
 
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+
+#define ANSI_CURSOR_UP			""
+#define ANSI_CURSOR_DOWN		""
+#define ANSI_CURSOR_FORWARD		""
+#define ANSI_CURSOR_BACK		""
+#define ANSI_CURSOR_NEXTLINE		"\n"
+#define ANSI_CURSOR_PREVIOUSLINE	""
+#define ANSI_CURSOR_COLUMN		""
+#define ANSI_CURSOR_POSITION		"\n"
+#define ANSI_CURSOR_SHOW		""
+#define ANSI_CURSOR_HIDE		""
+#define ANSI_CLEAR_CONSOLE		"\n"
+#define ANSI_CLEAR_LINE_TO_END		""
+#define ANSI_CLEAR_LINE			"\n"
+#define ANSI_COLOR_RESET		""
+#define ANSI_COLOR_REVERSE		""
+
+#else
+
 /*
  * ANSI terminal
  */
@@ -24,3 +44,5 @@
 #define ANSI_CLEAR_LINE			"\e[2K"
 #define ANSI_COLOR_RESET		"\e[0m"
 #define ANSI_COLOR_REVERSE		"\e[7m"
+
+#endif

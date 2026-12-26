@@ -65,8 +65,11 @@ static void bootmenu_print_entry(void *data)
 	 * Move cursor to line where the entry will be drown (entry->num)
 	 * First 3 lines contain bootmenu header + 1 empty line
 	 */
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+	puts("\n");
+#else
 	printf(ANSI_CURSOR_POSITION, entry->num + 4, 1);
-
+#endif
 	puts("     ");
 
 	if (reverse)
@@ -84,7 +87,11 @@ static void bootmenu_autoboot_loop(struct bootmenu_data *menu,
 	int i, c;
 
 	if (menu->delay > 0) {
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+		puts("\n");
+#else
 		printf(ANSI_CURSOR_POSITION, menu->count + 5, 1);
+#endif
 		printf("  Hit any key to stop autoboot: %2d ", menu->delay);
 	}
 
@@ -121,8 +128,11 @@ static void bootmenu_autoboot_loop(struct bootmenu_data *menu,
 		--menu->delay;
 		printf("\b\b\b%2d ", menu->delay);
 	}
-
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+	puts("\n");
+#else
 	printf(ANSI_CURSOR_POSITION, menu->count + 5, 1);
+#endif
 	puts(ANSI_CLEAR_LINE);
 
 	if (menu->delay == 0)
@@ -402,7 +412,11 @@ static void bootmenu_show(int delay)
 
 	puts(ANSI_CURSOR_HIDE);
 	puts(ANSI_CLEAR_CONSOLE);
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+	puts("\n");
+#else
 	printf(ANSI_CURSOR_POSITION, 1, 1);
+#endif
 
 	init = 1;
 
@@ -419,7 +433,11 @@ cleanup:
 	if (init) {
 		puts(ANSI_CURSOR_SHOW);
 		puts(ANSI_CLEAR_CONSOLE);
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+		puts("\n");
+#else
 		printf(ANSI_CURSOR_POSITION, 1, 1);
+#endif
 	}
 
 	if (title && command) {
@@ -434,6 +452,12 @@ cleanup:
 #endif
 }
 
+#ifdef CONFIG_BOOTMENU_NO_ANSI
+void menu_display_statusline(struct menu *m)
+{
+	puts("\n");
+}
+#else
 void menu_display_statusline(struct menu *m)
 {
 	struct bootmenu_entry *entry;
@@ -461,6 +485,7 @@ void menu_display_statusline(struct menu *m)
 	printf(ANSI_CURSOR_POSITION, menu->count + 7, 1);
 	puts(ANSI_CLEAR_LINE);
 }
+#endif
 
 #ifdef CONFIG_MENU_SHOW
 int menu_show(int bootdelay)
