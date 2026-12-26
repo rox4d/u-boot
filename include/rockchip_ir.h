@@ -59,6 +59,8 @@ struct rockchip_ir_priv {
 	int num;
 	int keycode;
 	int repeat;
+	u32 prev_hpr;
+	u32 prev_lpr;
 };
 
 struct ir_raw_event {

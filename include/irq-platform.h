@@ -519,6 +519,7 @@
 #define IRQ_GPIO2			311
 #define IRQ_GPIO3			312
 #define IRQ_GPIO4			313
+#define IRQ_PWM			376
 #else
 "Missing define RIQ relative things"
 #endif

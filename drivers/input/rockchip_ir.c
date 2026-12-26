@@ -211,26 +211,29 @@ static int ir_nec_decode(struct rockchip_ir_priv *priv, struct ir_raw_event *ev)
 
 static void rockchip_ir_irq(int irq, void *data)
 {
-	u32 val;
-	u32 cycle_hpr, cycle_lpr, cycle;
+	u32 cycle_hpr, cycle_lpr;
 	struct ir_raw_event ev;
 	struct rockchip_ir_priv *priv = (struct rockchip_ir_priv *)data;
 
-	val = readl(priv->base + PWM_STA_REG(priv->id));
 	cycle_hpr = readl(priv->base + PWM_HPR_REG);
 	cycle_lpr = readl(priv->base + PWM_LPR_REG);
-	if (val & PWM_CH_POL(priv->id)) {
-		cycle = cycle_hpr;
-		ev.pulse = 0;
-	} else {
-		cycle = cycle_lpr;
-		ev.pulse = 1;
-	}
+
 	writel(PWM_CH_INT(priv->id),
 	       priv->base + PWM_STA_REG(priv->id));
 
-	ev.duration = cycle * priv->period;
-	ir_nec_decode(priv, &ev);
+	if (cycle_lpr != priv->prev_lpr) {
+		priv->prev_lpr = cycle_lpr;
+		ev.pulse = 1;
+		ev.duration = cycle_lpr * priv->period;
+		ir_nec_decode(priv, &ev);
+	}
+
+	if (cycle_hpr != priv->prev_hpr) {
+		priv->prev_hpr = cycle_hpr;
+		ev.pulse = 0;
+		ev.duration = cycle_hpr * priv->period;
+		ir_nec_decode(priv, &ev);
+	}
 }
 
 static void rockchip_ir_hw_init(struct udevice *dev)
