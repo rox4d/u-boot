@@ -193,6 +193,22 @@ static inline int menu_interactive_choice(struct menu *m, void **choice)
 
 		menu_display(m);
 
+		{
+			struct list_head *pos;
+			unsigned long cnt = 0, def_val;
+
+			list_for_each(pos, &m->items)
+			    cnt++;
+			if (cnt > 0) {
+				env_set_ulong("menu_count", cnt);
+				if (m->default_item && m->default_item->key) {
+					def_val = simple_strtoul(m->default_item->key, NULL, 10);
+					if (def_val > 0 && def_val <= cnt)
+						env_set_ulong("menu_default", def_val);
+				}
+			}
+		}
+
 		if (!m->item_choice) {
 			readret = cli_readline_into_buffer("Enter choice: ",
 							   cbuf,

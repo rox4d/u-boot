@@ -10,6 +10,7 @@
 #include <dm/pinctrl.h>
 #include <errno.h>
 #include <rc.h>
+#include <stdio_dev.h>
 #include <rockchip_ir.h>
 #include <irq-generic.h>
 #include <irq-platform.h>
@@ -283,6 +284,97 @@ static int rockchip_ir_ofdata_to_platdata(struct udevice *dev)
 	return 0;
 }
 
+static int ir_tstc(struct stdio_dev *sdev)
+{
+	struct udevice *dev = sdev->priv;
+	struct rockchip_ir_priv *priv = dev_get_priv(dev);
+	int code, rep, digits;
+
+	if (!priv->menu_inited) {
+		priv->menu_count = clamp((int)env_get_ulong("menu_count", 10, 1), 1, 99);
+		priv->menu_idx = clamp((int)env_get_ulong("menu_default", 10, 1),
+					1, priv->menu_count);
+		priv->menu_inited = true;
+	}
+
+	if (priv->buf_pos < priv->buf_len)
+		return 1;
+
+	code = rockchip_ir_get_keycode(dev);
+	rep = rockchip_ir_get_repeat(dev);
+
+	if (code == KEY_RESERVED ||
+	   (code == priv->last_keycode && rep == priv->last_repeat))
+	return 0;
+
+	priv->last_keycode = code;
+	priv->last_repeat = rep;
+
+	priv->buf_pos = 0;
+	priv->buf_len = 0;
+
+	/* First keypress from remote: select the current default item */
+	if (priv->prev_digits == 0) {
+		digits = snprintf(priv->buf, sizeof(priv->buf),
+			  "%d", priv->menu_idx);
+		priv->prev_digits = digits;
+		if (code == KEY_ENTER)
+			priv->buf[digits++] = '\r';
+		priv->buf_len = digits;
+		return 1;
+	}
+
+	switch (code) {
+		case KEY_UP:
+			if (priv->menu_idx > 1)
+				priv->menu_idx--;
+			else
+				priv->menu_idx = priv->menu_count;
+
+			memset(priv->buf, '\b', priv->prev_digits);
+			digits = snprintf(priv->buf + priv->prev_digits,
+				sizeof(priv->buf) - priv->prev_digits,
+				"%d", priv->menu_idx);
+			priv->buf_len = priv->prev_digits + digits;
+			priv->prev_digits = digits;
+		break;
+
+		case KEY_DOWN:
+			if (priv->menu_idx < priv->menu_count)
+				priv->menu_idx++;
+			else
+				priv->menu_idx = 1;
+
+			memset(priv->buf, '\b', priv->prev_digits);
+			digits = snprintf(priv->buf + priv->prev_digits,
+				sizeof(priv->buf) - priv->prev_digits,
+				"%d", priv->menu_idx);
+			priv->buf_len = priv->prev_digits + digits;
+			priv->prev_digits = digits;
+		break;
+
+		case KEY_ENTER:
+			priv->buf[0] = '\r';
+			priv->buf_len = 1;
+		break;
+
+		default:
+		return 0;
+	};
+	return 1;
+}
+
+static int ir_getc(struct stdio_dev *sdev)
+{
+	struct udevice *dev = sdev->priv;
+	struct rockchip_ir_priv *priv = dev_get_priv(dev);
+
+	/* stdio getc() must block until a character is available */
+	while (!ir_tstc(sdev));
+
+	return priv->buf[priv->buf_pos++];
+}
+
 static int rockchip_ir_probe(struct udevice *dev)
 {
 	int ret;
@@ -325,6 +417,17 @@ static int rockchip_ir_probe(struct udevice *dev)
 	irq_handler_enable(IRQ_PWM);
 
 	rockchip_ir_hw_init(dev);
+
+	priv->last_keycode = KEY_RESERVED;
+	priv->last_repeat = -1;
+
+	strcpy(priv->sdev.name, "ir");
+	priv->sdev.flags = DEV_FLAGS_INPUT;
+	priv->sdev.getc = ir_getc;
+	priv->sdev.tstc = ir_tstc;
+	priv->sdev.priv = dev;
+
+	ret = stdio_register(&priv->sdev);
 
 	return ret;
 }

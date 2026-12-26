@@ -554,6 +554,13 @@ int board_late_init(void)
 #ifdef CONFIG_AMP
 	amp_cpus_on();
 #endif
+
+#ifdef CONFIG_RK_IR
+	{
+		struct udevice *ir_dev;
+		uclass_get_device(UCLASS_RC, 0, &ir_dev);
+	}
+#endif
 	return rk_board_late_init();
 }
 

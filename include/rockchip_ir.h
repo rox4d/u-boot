@@ -61,6 +61,16 @@ struct rockchip_ir_priv {
 	int repeat;
 	u32 prev_hpr;
 	u32 prev_lpr;
+	struct stdio_dev sdev;
+	char buf[8];
+	int buf_len;
+	int buf_pos;
+	int last_keycode;
+	int last_repeat;
+	int menu_idx;
+	int menu_count;
+	int prev_digits;
+	bool menu_inited;
 };
 
 struct ir_raw_event {
